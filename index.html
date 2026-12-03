@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check EU and Northern Ireland VAT number formats with a free JSON API for single numbers and batches.">
+  <title>EU VAT Format API · IfToDo</title>
+  <style>
+    :root { color-scheme: light; background: #f5f4ed; color: #17251e; font: 100%/1.6 system-ui, sans-serif; }
+    body { margin: 0; }
+    main { max-width: 46rem; margin: auto; padding: clamp(2rem, 8vw, 6rem) 1.25rem 3rem; }
+    h1 { margin: 0; font: 500 clamp(2.6rem, 9vw, 5rem)/1 Georgia, serif; letter-spacing: -.05em; }
+    h2 { font-size: 1.2rem; margin: 2rem 0 .4rem; }
+    p { max-width: 65ch; }
+    a { color: #235d46; text-underline-offset: .2em; }
+    pre { padding: 1rem; overflow-x: auto; border-radius: .5rem; background: #14281e; color: #e8f4ec; }
+    nav { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; }
+    footer { border-top: 1px solid #ccd4c9; margin-top: 2.5rem; padding-top: 1rem; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>EU VAT Format API</h1>
+    <p>Check the shape of EU and Northern Ireland VAT numbers before sending them for registration verification. The JSON API normalizes separators and casing and supports batches of up to 100 numbers.</p>
+    <p>Free to use without an account. Each IP gets 20 requests per UTC day. Each batch counts as one request.</p>
+    <nav aria-label="Documentation">
+      <a href="/openapi.json">OpenAPI</a>
+      <a href="/llms.txt">Agent guide</a>
+      <a href="https://ec.europa.eu/taxation_customs/vies/">Official VIES checker</a>
+      <a href="https://github.com/viftode4/vat-api">Source</a>
+    </nav>
+    <h2>Check one number</h2>
+    <pre><code>curl 'https://vies.iftodo.ai/v1/validate?vat=DE123456789'</code></pre>
+    <h2>Check a batch</h2>
+    <pre><code>curl 'https://vies.iftodo.ai/v1/batch' \
+  -H 'Content-Type: application/json' \
+  -d '{"vatNumbers":["DE123456789","ATU12345678"]}'</code></pre>
+    <h2>Read the result</h2>
+    <p><code>formatValid: true</code> means the number matches its country pattern. Registration status, trader details and consultation proof are always null. Use the European Commission’s VIES checker for registration and any consultation reference.</p>
+    <footer>Made by SLIME · The service uses a daily IP-derived counter for quotas and does not store submitted VAT numbers.</footer>
+  </main>
+</body>
+</html>

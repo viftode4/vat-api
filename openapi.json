@@ -1,0 +1,252 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EU VAT Format API",
+    "version": "1.0.0",
+    "description": "Syntax checks only. Twenty validation requests per IP per UTC day. Each batch counts as one request."
+  },
+  "servers": [
+    {
+      "url": "https://vies.iftodo.ai"
+    }
+  ],
+  "paths": {
+    "/v1/validate": {
+      "get": {
+        "operationId": "validateVatFormat",
+        "parameters": [
+          {
+            "name": "vat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "examples": [
+                "DE123456789"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Format result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormatResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily IP quota exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the UTC day resets."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/batch": {
+      "post": {
+        "operationId": "validateVatFormats",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "vatNumbers"
+                ],
+                "properties": {
+                  "vatNumbers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "examples": [
+                        "DE123456789"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Format result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 100,
+                      "items": {
+                        "$ref": "#/components/schemas/FormatResult"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily IP quota exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the UTC day resets."
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Expected application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FormatResult": {
+        "type": "object",
+        "required": [
+          "input",
+          "normalized",
+          "status",
+          "formatValid",
+          "valid",
+          "name",
+          "address",
+          "requestDate",
+          "consultationProof"
+        ],
+        "properties": {
+          "input": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "examples": [
+              "DE123456789"
+            ]
+          },
+          "normalized": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "FORMAT_ONLY",
+              "MALFORMED",
+              "UNSUPPORTED_COUNTRY"
+            ]
+          },
+          "formatValid": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "null"
+          },
+          "name": {
+            "type": "null"
+          },
+          "address": {
+            "type": "null"
+          },
+          "requestDate": {
+            "type": "null"
+          },
+          "consultationProof": {
+            "type": "null"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

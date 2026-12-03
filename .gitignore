@@ -1,0 +1,6 @@
+/BRIEF.md
+/REPORT.md
+/job.log
+*.sqlite*
+*.env
+*.secret

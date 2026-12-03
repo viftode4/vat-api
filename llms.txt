@@ -1,0 +1,12 @@
+# EU VAT Format API
+
+> Free JSON API for checking the format of EU and Northern Ireland VAT identifiers. Use the official VIES checker to verify registration and request consultation proof.
+
+- [OpenAPI](https://vies.iftodo.ai/openapi.json)
+- [Examples](https://vies.iftodo.ai/)
+- [Official VIES checker](https://ec.europa.eu/taxation_customs/vies/)
+- [Source](https://github.com/viftode4/vat-api)
+
+GET /v1/validate?vat=DE123456789 accepts one VAT identifier. POST /v1/batch accepts application/json with {"vatNumbers":["DE123456789"]} and returns an ordered results array for 1–100 identifiers. Each identifier must be a non-empty string of at most 64 characters. Use formatValid to evaluate syntax. Status is FORMAT_ONLY, MALFORMED or UNSUPPORTED_COUNTRY. Registration validity, name, address, request date and consultation proof are null.
+
+No credentials. Up to 20 validation requests per IP per UTC day. A batch uses one request. HTTP 429 includes Retry-After.
