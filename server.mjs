@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
@@ -74,6 +74,9 @@ async function readBatch(request) {
 export function makeServer({ stateFile = ':memory:', proxyKey, now = Date.now } = {}) {
   const db = new DatabaseSync(stateFile);
   db.exec(`
+    PRAGMA busy_timeout = 5000;
+    PRAGMA journal_mode = WAL;
+    PRAGMA synchronous = NORMAL;
     CREATE TABLE IF NOT EXISTS usage (
       day INTEGER NOT NULL,
       client TEXT NOT NULL,
@@ -88,6 +91,7 @@ export function makeServer({ stateFile = ':memory:', proxyKey, now = Date.now } 
     WHERE calls < ?
     RETURNING calls
   `);
+  let lastPrunedDay;
 
   async function handle(request, response) {
     const url = new URL(request.url, 'http://localhost');
@@ -112,8 +116,11 @@ export function makeServer({ stateFile = ':memory:', proxyKey, now = Date.now } 
     const time = now();
     const day = Math.floor(time / DAY_MS);
     const resetMs = (day + 1) * DAY_MS;
-    const client = createHash('sha256').update(proxyKey ?? '').update(String(day)).update(ip).digest('hex');
-    prune.run(day);
+    const client = createHmac('sha256', proxyKey ?? '').update(`${day}:${ip}`).digest('hex');
+    if (day !== lastPrunedDay) {
+      prune.run(day);
+      lastPrunedDay = day;
+    }
     const row = use.get(day, client, DAILY_LIMIT);
     const quota = {
       'X-RateLimit-Limit': String(DAILY_LIMIT),
@@ -154,7 +161,7 @@ export function makeServer({ stateFile = ':memory:', proxyKey, now = Date.now } 
       if (!(error instanceof RequestError) && !request.destroyed) console.error(error.name);
     });
   });
-  server.on('close', () => db.close());
+  server.once('close', () => db.close());
   return server;
 }
 

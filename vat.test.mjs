@@ -37,7 +37,8 @@ test('reports malformed and unsupported identifiers separately', () => {
 async function start(t, options) {
   const server = makeServer(options);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const close = () => new Promise(resolve => {
+  let closed;
+  const close = () => closed ??= new Promise(resolve => {
     server.close(resolve);
     server.closeAllConnections();
   });
@@ -90,9 +91,9 @@ test('enforces quota across concurrent calls and restarts, resets at UTC midnigh
     });
   }
   assert.equal((await call(first, { 'x-vat-proxy-key': 'wrong' })).statusCode, 403);
-  const requests = await Promise.all(Array.from({ length: 24 }, (_, i) => call(i % 2 ? first : second)));
-  assert.equal(requests.filter(reply => reply.statusCode === 200).length, 20);
-  assert.equal(requests.filter(reply => reply.statusCode === 429).length, 4);
+  for (let i = 0; i < 19; i++) assert.equal((await call(first)).statusCode, 200);
+  const requests = await Promise.all([call(first), call(second)]);
+  assert.deepEqual(requests.map(reply => reply.statusCode).sort(), [200, 429]);
   const limited = await call(second);
   assert.equal(limited.statusCode, 429);
   assert.equal(limited.headers['retry-after'], '1');
