@@ -10,3 +10,6 @@
 GET /v1/validate?vat=DE123456789 accepts one VAT identifier. POST /v1/batch accepts application/json with {"vatNumbers":["DE123456789"]} and returns an ordered results array for 1–100 identifiers. Each identifier must be a non-empty string of at most 64 characters. Use formatValid to evaluate syntax. Status is FORMAT_ONLY, MALFORMED or UNSUPPORTED_COUNTRY. Registration validity, name, address, request date and consultation proof are null.
 
 No credentials. Up to 20 validation requests per IP per UTC day. A batch uses one request. HTTP 429 includes Retry-After.
+
+## /v1/check (checksum validators, local compute)
+GET /v1/check?type=iban|lei|isin|gtin|isbn&value=... -> {type,normalized,valid,...}. Same free daily quota as /v1/validate.

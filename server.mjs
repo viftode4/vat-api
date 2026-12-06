@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { DatabaseSync } from 'node:sqlite';
 import { checkFormat } from './vat.mjs';
+import { validators } from './ids.mjs';
 
 const DAILY_LIMIT = 20;
 const MAX_BATCH = 100;
@@ -100,7 +101,7 @@ export function makeServer({ stateFile = ':memory:', proxyKey, now = Date.now } 
       send(response, 200, ...file);
       return;
     }
-    const route = { '/v1/validate': 'GET', '/v1/batch': 'POST' };
+    const route = { '/v1/validate': 'GET', '/v1/check': 'GET', '/v1/batch': 'POST' };
     const method = Object.hasOwn(route, url.pathname) && route[url.pathname];
     if (!method) throw new RequestError(404, 'NOT_FOUND');
     if (request.method !== method) {
@@ -140,6 +141,11 @@ export function makeServer({ stateFile = ':memory:', proxyKey, now = Date.now } 
       if (method === 'POST') {
         const numbers = await readBatch(request);
         send(response, 200, { results: numbers.map(checkFormat) }, 'application/json', quota);
+      } else if (url.pathname === '/v1/check') {
+        const types = url.searchParams.getAll('type'), vals = url.searchParams.getAll('value');
+        if (types.length !== 1 || vals.length !== 1 || !isVatInput(vals[0])) throw new RequestError(400, 'EXPECTED_TYPE_AND_VALUE');
+        if (!Object.hasOwn(validators, types[0])) throw new RequestError(400, 'UNKNOWN_TYPE_USE_iban_lei_isin_gtin_isbn');
+        send(response, 200, validators[types[0]](vals[0]), 'application/json', quota);
       } else {
         const inputs = url.searchParams.getAll('vat');
         if (inputs.length !== 1 || !isVatInput(inputs[0])) throw new RequestError(400, 'EXPECTED_VAT_QUERY');

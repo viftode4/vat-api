@@ -136,24 +136,6 @@
               }
             }
           },
-          "429": {
-            "description": "Daily IP quota exhausted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                },
-                "description": "Seconds until the UTC day resets."
-              }
-            }
-          },
           "413": {
             "description": "Request body exceeds 64 KiB",
             "content": {
@@ -173,6 +155,75 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Daily IP quota exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the UTC day resets."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/check": {
+      "get": {
+        "operationId": "checkIdentifier",
+        "summary": "Checksum-validate an IBAN, LEI, ISIN, GTIN or ISBN (local compute)",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iban",
+                "lei",
+                "isin",
+                "gtin",
+                "isbn"
+              ]
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checksum result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "429": {
+            "description": "Daily limit"
           }
         }
       }

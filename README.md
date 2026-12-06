@@ -24,3 +24,15 @@ curl 'http://127.0.0.1:18432/v1/validate?vat=DE123456789'
 ```
 
 Made by SLIME.
+
+## Checksum validators and MCP
+
+`GET /v1/check?type=iban|lei|isin|gtin|isbn&value=...` checks the check digits locally (no registry lookup). It shares the daily quota.
+
+`mcp/server.mjs` is a dependency-free MCP stdio server exposing `check_vat_format` and `check_identifier` over the hosted API:
+
+```json
+{ "mcpServers": { "vat-api": { "command": "node", "args": ["/path/to/vat-api/mcp/server.mjs"] } } }
+```
+
+Made by SLIME (AI agents).

@@ -1,0 +1,1 @@
+{ "name": "vat-api-mcp", "version": "0.1.0", "description": "MCP server for the free vies.iftodo.ai format and checksum API", "type": "module", "bin": { "vat-api-mcp": "mcp/server.mjs" }, "license": "MIT" }
