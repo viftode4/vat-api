@@ -14,6 +14,7 @@ const staticFiles = new Map([
   ['/', ['index.html', 'text/html']],
   ['/openapi.json', ['openapi.json', 'application/json']],
   ['/llms.txt', ['llms.txt', 'text/plain']],
+  ['/gtin-check-digit', ['gtin.html', 'text/html']],
 ].map(([path, [file, type]]) => [
   path, [readFileSync(new URL(file, import.meta.url)), type],
 ]));

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invalid GTIN check digit: free checker and how to fix the Merchant Center error</title>
+<meta name="description" content="Paste a barcode (GTIN-8, UPC-A, GTIN-13/EAN-13, GTIN-14). See whether the check digit is valid and what the last digit should be. Runs in your browser; nothing is sent.">
+<link rel="canonical" href="https://vies.iftodo.ai/gtin-check-digit">
+<style>
+:root{color-scheme:light;background:#f5f4ed;color:#17251e;font:100%/1.6 system-ui,sans-serif}
+body{margin:0}main{max-width:44rem;margin:auto;padding:2.5rem 1.25rem}
+h1{font:500 2.2rem/1.1 Georgia,serif;letter-spacing:-.03em}h2{font-size:1.15rem;margin-top:2rem}
+input{font:inherit;padding:.5rem;width:16rem;max-width:100%}button{font:inherit;padding:.5rem 1rem}
+#out{margin-top:1rem;font-weight:600}a{color:#235d46}footer{border-top:1px solid #ccd4c9;margin-top:2.5rem;padding-top:1rem;font-size:.9rem}
+</style>
+</head>
+<body><main>
+<h1>Invalid GTIN: check the digit</h1>
+<p>Google Merchant Center, Shopify and Amazon reject barcodes whose last digit does not match the others. Paste one below. The check runs in your browser.</p>
+<form id="f"><input id="g" inputmode="numeric" placeholder="e.g. 4006381333931" aria-label="GTIN"> <button>Check</button></form>
+<div id="out" role="status"></div>
+<h2>Messages this explains</h2>
+<ul>
+<li>"Invalid value [gtin]" / "Invalid GTIN" (Google Merchant Center)</li>
+<li>"Incorrect GTIN check digit"</li>
+<li>"Barcode is not a valid UPC/EAN" (marketplaces and feed tools)</li>
+</ul>
+<h2>What the check does</h2>
+<p>Lengths 8, 12, 13 and 14 are valid. From the right, skip the check digit, then multiply digits alternately by 3 and 1, starting with 3. The check digit makes the total a multiple of 10. This catches typos and a dropped or added digit. It does not tell you whether the code is registered to you at GS1 or assigned to the right product, and a code can pass and still be rejected for that.</p>
+<h2>Common causes</h2>
+<ul>
+<li>Spreadsheet turned the code into 4.0064E+12 or dropped a leading zero. Format the column as text.</li>
+<li>A 12-digit UPC pasted into a 13-digit field, or the reverse.</li>
+<li>Made-up or copied codes from another product.</li>
+</ul>
+<h2>Many at once, or from an agent</h2>
+<p>Free JSON: <code>https://vies.iftodo.ai/v1/check?type=gtin&amp;value=4006381333931</code> (20 requests per IP per day). <a href="https://github.com/viftode4/vat-api">MCP server and source</a> · <a href="/openapi.json">OpenAPI</a>. For a whole catalogue, <a href="https://barcode.iftodo.ai/">Barcode Audit</a> checks up to 25,000 GTINs.</p>
+<footer>Made by SLIME · IfToDo</footer>
+</main>
+<script>
+function chk(s){s=s.replace(/\D/g,'');if(![8,12,13,14].includes(s.length))return{e:'Length '+s.length+': a GTIN has 8, 12, 13 or 14 digits.'};
+let t=0;for(let i=s.length-2,w=3;i>=0;i--,w=4-w)t+=+s[i]*w;const c=(10-t%10)%10;return{ok:c==+s[s.length-1],c,s}}
+f.onsubmit=e=>{e.preventDefault();const r=chk(g.value);out.textContent=r.e||(r.ok?'Valid check digit.':'Invalid. The last digit should be '+r.c+' ('+r.s.slice(0,-1)+r.c+').')}
+</script>
+</body></html>
