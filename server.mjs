@@ -21,6 +21,7 @@ const staticFiles = new Map([
   ['/lei-check-digits', ['pages/lei-check-digits.html', 'text/html']],
   ['/isin-check-digit', ['pages/isin-check-digit.html', 'text/html']],
   ['/sitemap.xml', ['pages/sitemap.xml', 'application/xml']],
+  ['/26a59995f988ef7cc13f1d75098f72472bc50da7f1f1cf9f.txt', ['pages/26a59995f988ef7cc13f1d75098f72472bc50da7f1f1cf9f.txt', 'text/plain']],
   ['/robots.txt', ['pages/robots.txt', 'text/plain']],
 ].map(([path, [file, type]]) => [
   path, [readFileSync(new URL(file, import.meta.url)), type],
