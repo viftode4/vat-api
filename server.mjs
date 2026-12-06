@@ -15,6 +15,13 @@ const staticFiles = new Map([
   ['/openapi.json', ['openapi.json', 'application/json']],
   ['/llms.txt', ['llms.txt', 'text/plain']],
   ['/gtin-check-digit', ['gtin.html', 'text/html']],
+  ['/ids.mjs', ['ids.mjs', 'text/javascript']],
+  ['/iban-checksum', ['pages/iban-checksum.html', 'text/html']],
+  ['/isbn-check-digit', ['pages/isbn-check-digit.html', 'text/html']],
+  ['/lei-check-digits', ['pages/lei-check-digits.html', 'text/html']],
+  ['/isin-check-digit', ['pages/isin-check-digit.html', 'text/html']],
+  ['/sitemap.xml', ['pages/sitemap.xml', 'application/xml']],
+  ['/robots.txt', ['pages/robots.txt', 'text/plain']],
 ].map(([path, [file, type]]) => [
   path, [readFileSync(new URL(file, import.meta.url)), type],
 ]));

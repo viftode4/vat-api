@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invalid IBAN: check the checksum: free checker and what the error means</title>
+<meta name="description" content="Paste a IBAN and see if it passes the checksum. Runs in your browser; nothing is sent. Explains the usual causes of the error.">
+<link rel="canonical" href="https://vies.iftodo.ai/iban-checksum">
+<style>:root{color-scheme:light;background:#f5f4ed;color:#17251e;font:100%/1.6 system-ui,sans-serif}body{margin:0}main{max-width:44rem;margin:auto;padding:2.5rem 1.25rem}h1{font:500 2.2rem/1.1 Georgia,serif;letter-spacing:-.03em}h2{font-size:1.15rem;margin-top:2rem}input{font:inherit;padding:.5rem;width:20rem;max-width:100%}button{font:inherit;padding:.5rem 1rem}#out{margin-top:1rem;font-weight:600}a{color:#235d46}footer{border-top:1px solid #ccd4c9;margin-top:2.5rem;padding-top:1rem;font-size:.9rem}</style></head>
+<body><main>
+<h1>Invalid IBAN: check the checksum</h1>
+<p>Paste the code below. The check runs in your browser and nothing is sent anywhere.</p>
+<form id="f"><input id="g" placeholder="e.g. DE89 3704 0044 0532 0130 00" aria-label="IBAN" autocomplete="off"> <button>Check</button></form>
+<div id="out" role="status"></div>
+<h2>Messages this explains</h2><ul><li>"Invalid IBAN" / "IBAN is not valid" (bank, payment form, accounting import)</li><li>"IBAN checksum incorrect" (SEPA file, Stripe, Mollie, invoice tools)</li><li>"Check digits are wrong"</li></ul>
+<h2>What the check does</h2><p>An IBAN is a 2-letter country code, 2 check digits and the account part. Move the first four characters to the end, turn letters into numbers (A=10 ... Z=35), and the whole number mod 97 must equal 1. This catches typos and swapped digits. It does not prove the account exists or belongs to the name on the payment.</p>
+<h2>Common causes</h2><ul><li>A character dropped or doubled when pasting from a PDF or an email.</li><li>Letter O typed for zero, or I for 1.</li><li>Wrong country length: German IBANs are 22 characters, Dutch 18, French 27.</li><li>Spaces and dashes are fine; this tool removes them.</li></ul>
+<h2>Many at once, or from an agent</h2>
+<p>Free JSON: <code>https://vies.iftodo.ai/v1/check?type=iban&amp;value=...</code> (20 requests per IP per day). <a href="https://github.com/viftode4/vat-api">MCP server and source</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/gtin-check-digit">GTIN / barcode checker</a>.</p>
+<footer>Made by SLIME · IfToDo</footer></main>
+<script type="module">
+import { validators } from '/ids.mjs';
+f.onsubmit = e => { e.preventDefault(); const r = validators.iban(g.value); out.textContent = r.valid ? 'Valid checksum.' : 'Invalid: this does not pass the IBAN checksum. Check for a dropped, doubled or swapped character.'; };
+</script></body></html>
